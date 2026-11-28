@@ -1,4 +1,4 @@
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Security.Ports;
 using Microsoft.AspNetCore.Identity;
 
 namespace ClaimsModule.API.Security;

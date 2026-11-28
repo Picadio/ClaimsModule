@@ -1,6 +1,6 @@
-using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Reserves.Notifications;
+using ClaimsModule.Application.Reserves.Ports;
 using Hangfire;
-using Hangfire.SqlServer;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 

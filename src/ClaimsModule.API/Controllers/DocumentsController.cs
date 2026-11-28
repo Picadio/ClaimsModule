@@ -1,5 +1,9 @@
 using ClaimsModule.API.Correlation;
-using ClaimsModule.Application.Claims.Documents;
+using ClaimsModule.Application.Documents.Commands.UploadClaimDocument;
+using ClaimsModule.Application.Documents.Contracts;
+using ClaimsModule.Application.Documents.Queries.DownloadLocalClaimDocument;
+using ClaimsModule.Application.Documents.Queries.ListClaimDocuments;
+using ClaimsModule.Application.Documents.Validation;
 using ClaimsModule.Domain.Exceptions;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -13,6 +17,7 @@ namespace ClaimsModule.API.Controllers;
 [ResponseCache(NoStore = true)]
 public sealed class DocumentsController(ISender sender) : ControllerBase
 {
+    internal const string DownloadRouteName = "DownloadClaimDocument";
     private const long MultipartLimit = DocumentFileRules.MaxBytes + 128 * 1024;
 
     [HttpGet]
@@ -43,7 +48,7 @@ public sealed class DocumentsController(ISender sender) : ControllerBase
         return document is null ? NotFound() : CreatedAtAction(nameof(List), new { id }, document);
     }
 
-    [HttpGet("{documentId:guid}/download")]
+    [HttpGet("{documentId:guid}/download", Name = DownloadRouteName)]
     public async Task<IActionResult> Download(Guid id, Guid documentId, CancellationToken cancellationToken)
     {
         var document = await sender.Send(new DownloadLocalClaimDocumentQuery(id, documentId), cancellationToken);

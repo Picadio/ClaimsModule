@@ -1,6 +1,10 @@
 using System.Text.Json;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Contracts;
+using ClaimsModule.Application.Claims.Ports;
+using ClaimsModule.Application.Claims.Queries.ListClaims;
 using ClaimsModule.Domain.Claims;
+using ClaimsModule.Domain.Idempotency;
 using ClaimsModule.Domain.Reserves;
 using Microsoft.EntityFrameworkCore;
 

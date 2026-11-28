@@ -1,7 +1,16 @@
 using System.Net;
-using System.Net.Http.Json;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Contracts;
+using ClaimsModule.Application.Claims.Queries.ListClaimAudit;
 using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Reserves.Commands.DispatchReservePosting;
+using ClaimsModule.Application.Reserves.Commands.FinishReservePosting;
+using ClaimsModule.Application.Reserves.Commands.SubmitReserve;
+using ClaimsModule.Application.Reserves.Contracts;
+using ClaimsModule.Application.Reserves.Ports;
+using ClaimsModule.Application.Reserves.Queries.FindPostingRecoveryWatermark;
+using ClaimsModule.Application.Reserves.Queries.GetClaimReserves;
+using ClaimsModule.Application.Reserves.Queries.ListPendingReservePostings;
 using ClaimsModule.Application.Security;
 using ClaimsModule.Domain.Reserves;
 using ClaimsModule.IntegrationTests.Security;
@@ -10,8 +19,8 @@ using MediatR;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
 using static ClaimsModule.IntegrationTests.Claims.ReserveApiTests;
+using Xunit;
 
 namespace ClaimsModule.IntegrationTests.Claims;
 
@@ -62,7 +71,7 @@ public sealed class ReservePostingApiTests(ClaimsApiFactory factory) : IClassFix
             using var handler = api.CreateApiClient();
             using var supervisor = api.CreateApiClient();
             await FnolApiTests.Authenticate(handler, api);
-            await FnolApiTests.Authenticate(supervisor, api, UserRoles.Supervisor);
+            await FnolApiTests.Authenticate(supervisor, api, "supervisor");
 
             using var create = await handler.PostAsJsonAsync(ClaimsPath, FnolApiTests.ValidRequest() with
             {

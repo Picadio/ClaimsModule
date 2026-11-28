@@ -1,4 +1,8 @@
-using ClaimsModule.Application.Reference;
+using ClaimsModule.Application.Reference.Ports;
+using ClaimsModule.Application.Reference.Queries.GetPolicyCoverage;
+using ClaimsModule.Application.Reference.Queries.ListCauseOfLossCodes;
+using ClaimsModule.Application.Reference.Queries.SearchPolicies;
+using ClaimsModule.Domain.Claims;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaimsModule.Persistence.Claims.Stores;

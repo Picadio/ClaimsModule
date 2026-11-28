@@ -1,12 +1,14 @@
 using System.Security.Cryptography;
 using ClaimsModule.API.Controllers;
-using ClaimsModule.Application.Security;
-using ClaimsModule.Application.Claims;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection.Extensions;
+using ClaimsModule.Application.Claims.Ports;
+using ClaimsModule.Application.Security.Contracts;
+using ClaimsModule.Application.Security.Ports;
+using ClaimsModule.Domain.Security;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ClaimsModule.IntegrationTests.Security;
 
@@ -26,7 +28,7 @@ public sealed class ClaimsApiFactory : WebApplicationFactory<AuthController>
     private readonly bool useDatabaseUsers;
     private readonly bool allowRegistration;
     private readonly Dictionary<string, DemoAccount> accounts =
-        new[] { UserRoles.Handler, UserRoles.Supervisor, UserRoles.Manager }
+        new[] { "handler", "supervisor", "manager" }
             .ToDictionary(role => role, _ => new DemoAccount(Guid.NewGuid(), RandomSecret()));
 
     internal byte[] SigningKey { get; } = RandomNumberGenerator.GetBytes(32);
@@ -128,7 +130,7 @@ public sealed class ClaimsApiFactory : WebApplicationFactory<AuthController>
 
             var pair = accounts.FirstOrDefault(item => item.Key.ToUpperInvariant() == name);
             return Task.FromResult(organization == organizationId && pair.Value is not null
-                ? new StoredUser(pair.Value.UserId, organizationId, pair.Key, pair.Key, hasher.HashPassword(pair.Key, pair.Value.Password))
+                ? new StoredUser(pair.Value.UserId, organizationId, pair.Key, UserRoleNames.FromName(pair.Key), hasher.HashPassword(pair.Key, pair.Value.Password))
                 : null);
         }
 
@@ -167,16 +169,16 @@ public sealed class ClaimsApiFactory : WebApplicationFactory<AuthController>
                 .ToDictionary(user => user.UserId, user => user.DisplayName);
 
         public Task<bool> IsHandlerAsync(Guid organization, Guid userId, CancellationToken cancellationToken) =>
-            Task.FromResult(organization == organizationId && accounts[UserRoles.Handler].UserId == userId);
+            Task.FromResult(organization == organizationId && accounts["handler"].UserId == userId);
 
         public Task<IReadOnlyList<UserReference>> ListAsync(Guid organization, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<UserReference>>(organization == organizationId
                 ? accounts.Select(pair => new UserReference(pair.Value.UserId,
-                    pair.Key == UserRoles.Handler ? handlerName : pair.Key, pair.Key)).ToArray()
+                    pair.Key == "handler" ? handlerName : pair.Key, pair.Key)).ToArray()
                 : []);
 
         public Task<IReadOnlyList<Guid>> FindByNameAsync(Guid organization, string name, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Guid>>(organization == organizationId && handlerName.Contains(name, StringComparison.OrdinalIgnoreCase)
-                ? [accounts[UserRoles.Handler].UserId] : []);
+                ? [accounts["handler"].UserId] : []);
     }
 }

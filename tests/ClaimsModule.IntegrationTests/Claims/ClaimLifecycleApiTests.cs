@@ -1,10 +1,14 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.Reference;
-using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Claims.Commands.ChangeClaimStatus;
+using ClaimsModule.Application.Claims.Contracts;
+using ClaimsModule.Application.Claims.Ports;
+using ClaimsModule.Application.Claims.Queries.GetClaim;
+using ClaimsModule.Application.Claims.Queries.GetClaimClosureCheck;
+using ClaimsModule.Application.Claims.Queries.ListClaimAudit;
+using ClaimsModule.Application.Reference.Queries.ListClaimStatuses;
+using ClaimsModule.Application.Reserves.Contracts;
 using ClaimsModule.Application.Security;
 using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Reserves;
@@ -83,6 +87,7 @@ public sealed class ClaimLifecycleApiTests(ClaimsApiFactory factory) : IClassFix
 
     [Theory]
     [InlineData("{}", "TargetStatus")]
+    [InlineData("""{"targetStatus":null,"reason":"Status correction"}""", "TargetStatus")]
     [InlineData("""{"targetStatus":123}""", "TargetStatus")]
     [InlineData("""{"targetStatus":"Open","assignedHandlerId":"00000000-0000-0000-0000-000000000000"}""", "AssignedHandlerId")]
     public async Task RejectsInvalidStatusPayloadBeforeAccessingSql(string json, string field)
@@ -123,7 +128,7 @@ public sealed class ClaimLifecycleApiTests(ClaimsApiFactory factory) : IClassFix
             using var handler = api.CreateApiClient();
             using var supervisor = api.CreateApiClient();
             await FnolApiTests.Authenticate(handler, api);
-            await FnolApiTests.Authenticate(supervisor, api, UserRoles.Supervisor);
+            await FnolApiTests.Authenticate(supervisor, api, "supervisor");
             await VerifyReference(handler, supervisor);
 
             var expiredPolicy = Guid.Parse("1a46cfff-f909-44dc-ad15-000000000005");
@@ -138,7 +143,7 @@ public sealed class ClaimLifecycleApiTests(ClaimsApiFactory factory) : IClassFix
             await RejectedStatus(handler, path, new(ClaimStatus.Open), "AssignedHandlerId");
             await RejectedStatus(handler, path, new(ClaimStatus.Open, AssignedHandlerId: Guid.NewGuid()),
                 "AssignedHandlerId");
-            var open = new ChangeClaimStatusRequest(ClaimStatus.Open, AssignedHandlerId: api.Account(UserRoles.Handler).UserId);
+            var open = new ChangeClaimStatusRequest(ClaimStatus.Open, AssignedHandlerId: api.Account("handler").UserId);
             await RejectedStatus(handler, path, open, "AcknowledgePolicyPeriodWarning");
             var draftAudit = await ReadAudit(handler, path);
             Assert.DoesNotContain(draftAudit.Items, item => item.EventType == "STATUS_CHANGED" || item.EventType == "HANDLER_ASSIGNED");
@@ -189,7 +194,7 @@ public sealed class ClaimLifecycleApiTests(ClaimsApiFactory factory) : IClassFix
                 item => AssertStatusEvent(item, "Closed", "Reopened"));
             var originalCorrelation = Assert.Single(reopenedEvents.Select(item => item.CorrelationId).Distinct());
             Assert.Contains(originalCorrelation, replies.Select(reply => reply.CorrelationId));
-            Assert.All(reopenedEvents, item => Assert.Equal(api.Account(UserRoles.Supervisor).UserId, item.ActorId));
+            Assert.All(reopenedEvents, item => Assert.Equal(api.Account("supervisor").UserId, item.ActorId));
 
             var detail = await handler.GetFromJsonAsync<ClaimDetail>(path, JsonOptions);
             Assert.NotNull(detail);
@@ -231,14 +236,14 @@ public sealed class ClaimLifecycleApiTests(ClaimsApiFactory factory) : IClassFix
             using var handler = api.CreateApiClient();
             using var supervisor = api.CreateApiClient();
             await FnolApiTests.Authenticate(handler, api);
-            await FnolApiTests.Authenticate(supervisor, api, UserRoles.Supervisor);
+            await FnolApiTests.Authenticate(supervisor, api, "supervisor");
             var path = await CreateDraft(handler, FnolApiTests.ValidRequest() with
             {
                 PolicyId = Guid.Parse("1a46cfff-f909-44dc-ad15-000000000001"),
                 InitialReserve = new InitialReserveRequest(ReserveComponentType.Indemnity, 1_000m)
             });
             var opened = await Change(handler, path,
-                new(ClaimStatus.Open, AssignedHandlerId: api.Account(UserRoles.Handler).UserId), "shared-key");
+                new(ClaimStatus.Open, AssignedHandlerId: api.Account("handler").UserId), "shared-key");
             await VerifyClaimLockModes(api.Services, opened.Result.Id);
             var check = await ReadClosureCheck(supervisor, path);
             Assert.True(check.TransitionAllowed);
@@ -292,7 +297,7 @@ public sealed class ClaimLifecycleApiTests(ClaimsApiFactory factory) : IClassFix
     {
         await using var otherApi = new ClaimsApiFactory(demoEnabled: true, claimsConnection: connectionString);
         using var other = otherApi.CreateApiClient();
-        await FnolApiTests.Authenticate(other, otherApi, UserRoles.Supervisor);
+        await FnolApiTests.Authenticate(other, otherApi, "supervisor");
         using var read = await other.GetAsync(path + "/audit");
         using var check = await other.GetAsync(path + "/closure-check");
         using var write = await PutStatus(other, path, new(ClaimStatus.Reopened, "Hidden claim"), "reopen");

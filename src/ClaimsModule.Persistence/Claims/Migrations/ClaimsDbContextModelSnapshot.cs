@@ -671,7 +671,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                     b.ToTable("ReserveHistory", (string)null);
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.CauseOfLoss", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Claims.CauseOfLoss", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -839,7 +839,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                         });
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.ClaimAuditEntry", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Claims.ClaimAuditEntry", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -913,7 +913,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.ClaimNumberCounter", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Claims.ClaimNumberCounter", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -960,7 +960,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                     b.ToTable("ClaimNumberCounters", (string)null);
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.ClaimStatusSubmission", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Idempotency.ClaimStatusSubmission", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1020,7 +1020,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                     b.ToTable("ClaimStatusSubmissions", (string)null);
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.ClaimSubmission", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Idempotency.ClaimSubmission", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1082,7 +1082,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                     b.ToTable("ClaimSubmissions", (string)null);
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.Policy", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Claims.Policy", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1215,7 +1215,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                         });
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.ReserveSubmission", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Idempotency.ReserveSubmission", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1275,7 +1275,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                     b.ToTable("ReserveSubmissions", (string)null);
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.StoredClaimTransition", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Claims.StoredClaimTransition", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1454,7 +1454,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                         });
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.Stores.ApplicationUser", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Security.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1529,7 +1529,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.Stores.ClaimMutationSubmission", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Idempotency.ClaimMutationSubmission", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1591,7 +1591,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
 
             modelBuilder.Entity("ClaimsModule.Domain.Claims.Claim", b =>
                 {
-                    b.HasOne("ClaimsModule.Persistence.Claims.Policy", null)
+                    b.HasOne("ClaimsModule.Domain.Claims.Policy", null)
                         .WithMany()
                         .HasForeignKey("OrganizationEntityId", "PolicyId")
                         .HasPrincipalKey("OrganizationEntityId", "Id")
@@ -1640,7 +1640,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
 
             modelBuilder.Entity("ClaimsModule.Domain.Claims.LossEvent", b =>
                 {
-                    b.HasOne("ClaimsModule.Persistence.Claims.CauseOfLoss", null)
+                    b.HasOne("ClaimsModule.Domain.Claims.CauseOfLoss", null)
                         .WithMany()
                         .HasForeignKey("OrganizationEntityId", "CauseOfLossCode")
                         .HasPrincipalKey("OrganizationEntityId", "Code")
@@ -1681,7 +1681,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.ClaimAuditEntry", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Claims.ClaimAuditEntry", b =>
                 {
                     b.HasOne("ClaimsModule.Domain.Claims.Claim", null)
                         .WithMany()
@@ -1691,7 +1691,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.ClaimStatusSubmission", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Idempotency.ClaimStatusSubmission", b =>
                 {
                     b.HasOne("ClaimsModule.Domain.Claims.Claim", null)
                         .WithMany()
@@ -1701,7 +1701,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.ClaimSubmission", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Idempotency.ClaimSubmission", b =>
                 {
                     b.HasOne("ClaimsModule.Domain.Claims.Claim", null)
                         .WithMany()
@@ -1711,7 +1711,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.ReserveSubmission", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Idempotency.ReserveSubmission", b =>
                 {
                     b.HasOne("ClaimsModule.Domain.Claims.Claim", null)
                         .WithMany()
@@ -1721,7 +1721,7 @@ namespace ClaimsModule.Persistence.Claims.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ClaimsModule.Persistence.Claims.Stores.ClaimMutationSubmission", b =>
+            modelBuilder.Entity("ClaimsModule.Domain.Idempotency.ClaimMutationSubmission", b =>
                 {
                     b.HasOne("ClaimsModule.Domain.Claims.Claim", null)
                         .WithMany()

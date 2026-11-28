@@ -1,5 +1,5 @@
 using System.Data;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Ports;
 using ClaimsModule.Application.Exceptions;
 using Microsoft.EntityFrameworkCore;
 

@@ -1,6 +1,6 @@
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Claims.Policies;
 using ClaimsModule.Domain.Claims;
+using ClaimsModule.Domain.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaimsModule.Persistence.Claims;
@@ -37,17 +37,17 @@ internal static class ReferenceSeeds
             Cause(10, "COL-OTHER", "Other / Unknown", "General"));
 
         modelBuilder.Entity<StoredClaimTransition>().HasData(
-            Transition(1, ClaimStatus.Draft, ClaimStatus.Open, UserRoles.Handler),
-            Transition(2, ClaimStatus.Open, ClaimStatus.UnderInvestigation, UserRoles.Handler),
-            Transition(3, ClaimStatus.Open, ClaimStatus.PendingPayment, UserRoles.Handler),
-            Transition(4, ClaimStatus.Open, ClaimStatus.Closed, UserRoles.Handler),
-            Transition(5, ClaimStatus.Open, ClaimStatus.Withdrawn, UserRoles.Handler),
-            Transition(6, ClaimStatus.UnderInvestigation, ClaimStatus.Open, UserRoles.Handler),
-            Transition(7, ClaimStatus.UnderInvestigation, ClaimStatus.PendingPayment, UserRoles.Handler),
-            Transition(8, ClaimStatus.UnderInvestigation, ClaimStatus.Closed, UserRoles.Handler),
-            Transition(9, ClaimStatus.UnderInvestigation, ClaimStatus.Withdrawn, UserRoles.Handler),
-            Transition(10, ClaimStatus.PendingPayment, ClaimStatus.Closed, UserRoles.Handler),
-            Transition(11, ClaimStatus.Closed, ClaimStatus.Reopened, UserRoles.Supervisor),
+            Transition(1, ClaimStatus.Draft, ClaimStatus.Open, UserRole.Handler.ToName()),
+            Transition(2, ClaimStatus.Open, ClaimStatus.UnderInvestigation, UserRole.Handler.ToName()),
+            Transition(3, ClaimStatus.Open, ClaimStatus.PendingPayment, UserRole.Handler.ToName()),
+            Transition(4, ClaimStatus.Open, ClaimStatus.Closed, UserRole.Handler.ToName()),
+            Transition(5, ClaimStatus.Open, ClaimStatus.Withdrawn, UserRole.Handler.ToName()),
+            Transition(6, ClaimStatus.UnderInvestigation, ClaimStatus.Open, UserRole.Handler.ToName()),
+            Transition(7, ClaimStatus.UnderInvestigation, ClaimStatus.PendingPayment, UserRole.Handler.ToName()),
+            Transition(8, ClaimStatus.UnderInvestigation, ClaimStatus.Closed, UserRole.Handler.ToName()),
+            Transition(9, ClaimStatus.UnderInvestigation, ClaimStatus.Withdrawn, UserRole.Handler.ToName()),
+            Transition(10, ClaimStatus.PendingPayment, ClaimStatus.Closed, UserRole.Handler.ToName()),
+            Transition(11, ClaimStatus.Closed, ClaimStatus.Reopened, UserRole.Supervisor.ToName()),
             Transition(12, ClaimStatus.Reopened, ClaimStatus.Open, ClaimTransitionRule.SystemOnly));
     }
 

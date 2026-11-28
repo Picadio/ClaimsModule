@@ -1,6 +1,9 @@
 using System.Data;
 using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Reserves.Contracts;
+using ClaimsModule.Application.Reserves.Ports;
 using ClaimsModule.Domain.Claims;
+using ClaimsModule.Domain.Idempotency;
 using ClaimsModule.Domain.Reserves;
 using Microsoft.EntityFrameworkCore;
 

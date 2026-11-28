@@ -1,4 +1,5 @@
-using ClaimsModule.Application.Reference;
+using ClaimsModule.Application.Reference.Queries.GetPolicyCoverage;
+using ClaimsModule.Application.Reference.Queries.SearchPolicies;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

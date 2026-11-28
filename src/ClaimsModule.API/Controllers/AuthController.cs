@@ -1,6 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using ClaimsModule.API.Security;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Security.Commands.RegisterDemoUser;
+using ClaimsModule.Application.Security.Contracts;
+using ClaimsModule.Application.Security.Ports;
+using ClaimsModule.Domain.Security;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -50,8 +53,14 @@ public sealed class AuthController(DemoTokenIssuer demoTokens, DemoTokenOptions 
 
     [Authorize]
     [HttpGet("me")]
-    public ActionResult<UserIdentity> GetCurrentUser() => Ok(currentUser.Identity);
+    public ActionResult<CurrentUserResponse> GetCurrentUser()
+    {
+        var user = currentUser.Identity;
+        return Ok(new CurrentUserResponse(user.UserId, user.OrganizationEntityId, user.Role.ToName()));
+    }
 }
+
+public sealed record CurrentUserResponse(Guid UserId, Guid OrganizationEntityId, string Role);
 
 public sealed class DemoTokenRequest
 {

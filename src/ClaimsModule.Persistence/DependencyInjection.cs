@@ -1,8 +1,8 @@
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.Claims.Documents;
-using ClaimsModule.Application.Reference;
-using ClaimsModule.Application.Reserves;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Claims.Ports;
+using ClaimsModule.Application.Documents.Ports;
+using ClaimsModule.Application.Reference.Ports;
+using ClaimsModule.Application.Reserves.Ports;
+using ClaimsModule.Application.Security.Ports;
 using ClaimsModule.Persistence.Claims;
 using ClaimsModule.Persistence.Claims.Stores;
 using Microsoft.EntityFrameworkCore;

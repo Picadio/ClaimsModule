@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Threading.RateLimiting;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Security.Ports;
+using ClaimsModule.Domain.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
@@ -66,9 +67,9 @@ internal static class AuthenticationExtensions
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
             .AddPolicy(ClaimsAuthorizationPolicies.SupervisorOrManager,
-                policy => policy.RequireAuthenticatedUser().RequireRole(UserRoles.Supervisor, UserRoles.Manager))
+                policy => policy.RequireAuthenticatedUser().RequireRole(UserRole.Supervisor.ToName(), UserRole.Manager.ToName()))
             .AddPolicy(ClaimsAuthorizationPolicies.ManagerOnly,
-                policy => policy.RequireAuthenticatedUser().RequireRole(UserRoles.Manager));
+                policy => policy.RequireAuthenticatedUser().RequireRole(UserRole.Manager.ToName()));
 
         services.AddRateLimiter(options =>
         {

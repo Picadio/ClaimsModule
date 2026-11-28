@@ -1,4 +1,5 @@
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Commands.DetectClaimSlaBreach;
+using ClaimsModule.Application.Claims.Queries.ListSlaCandidates;
 using ClaimsModule.Application.Security;
 using ClaimsModule.Domain.Claims;
 using ClaimsModule.Infrastructure.Jobs;

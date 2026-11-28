@@ -1,6 +1,8 @@
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.Claims.Documents;
-using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Mapping;
+using ClaimsModule.Application.Claims.Services;
+using ClaimsModule.Application.Documents.Services;
+using ClaimsModule.Application.Reserves.Services;
 using ClaimsModule.Application.Security;
 using ClaimsModule.Application.Validation;
 using FluentValidation;

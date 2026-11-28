@@ -1,4 +1,5 @@
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Security.Ports;
+using ClaimsModule.Domain.Security;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
@@ -14,7 +15,7 @@ public sealed class DemoTokenIssuer(IUserStore users, IUserPasswordHasher passwo
     public async Task<DemoTokenResponse?> IssueAsync(string username, string password, CancellationToken cancellationToken)
     {
         var user = await users.FindForLoginAsync(options.OrganizationId, username.Trim().ToUpperInvariant(), cancellationToken);
-        if (user is null || !passwords.Verify(user.UserName, user.PasswordHash, password))
+        if (user is null || user.Role == UserRole.Unknown || !passwords.Verify(user.UserName, user.PasswordHash, password))
         {
             return null;
         }
@@ -29,7 +30,7 @@ public sealed class DemoTokenIssuer(IUserStore users, IUserPasswordHasher passwo
                 [JwtRegisteredClaimNames.Sub] = user.Id.ToString("D"),
                 [JwtRegisteredClaimNames.Jti] = Guid.NewGuid().ToString("D"),
                 [UserClaims.Organization] = user.OrganizationId.ToString("D"),
-                [UserClaims.Role] = user.Role
+                [UserClaims.Role] = user.Role.ToName()
             }
         });
         return new DemoTokenResponse(token, "Bearer", LifetimeSeconds);

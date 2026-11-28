@@ -1,16 +1,19 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.Reserves;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Queries.ListClaimAudit;
+using ClaimsModule.Application.Reserves.Commands.EnableReserveOverride;
+using ClaimsModule.Application.Reserves.Commands.ResolveReserve;
+using ClaimsModule.Application.Reserves.Commands.SubmitReserve;
+using ClaimsModule.Application.Reserves.Contracts;
+using ClaimsModule.Application.Reserves.Queries.GetClaimReserves;
 using ClaimsModule.Domain.Reserves;
 using ClaimsModule.IntegrationTests.Security;
 using ClaimsModule.Persistence.Claims;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
 using static ClaimsModule.IntegrationTests.Claims.ReserveApiTests;
+using Xunit;
 
 namespace ClaimsModule.IntegrationTests.Claims;
 
@@ -43,8 +46,8 @@ public sealed class ReserveDecisionApiTests(ClaimsApiFactory factory) : IClassFi
     {
         using var supervisor = factory.CreateApiClient();
         using var manager = factory.CreateApiClient();
-        await FnolApiTests.Authenticate(supervisor, factory, UserRoles.Supervisor);
-        await FnolApiTests.Authenticate(manager, factory, UserRoles.Manager);
+        await FnolApiTests.Authenticate(supervisor, factory, "supervisor");
+        await FnolApiTests.Authenticate(manager, factory, "manager");
         using var reject = await supervisor.PostAsJsonAsync(TransactionPath + "/reject", new RejectReserveRequest(" "));
         await AssertError(reject, "RejectionReason");
         using var enable = await manager.PutAsJsonAsync(ReservePath + "/manager-override", new EnableReserveOverrideRequest(null));
@@ -81,8 +84,8 @@ public sealed class ReserveDecisionApiTests(ClaimsApiFactory factory) : IClassFi
             using var supervisor = api.CreateApiClient();
             using var manager = api.CreateApiClient();
             await FnolApiTests.Authenticate(handler, api);
-            await FnolApiTests.Authenticate(supervisor, api, UserRoles.Supervisor);
-            await FnolApiTests.Authenticate(manager, api, UserRoles.Manager);
+            await FnolApiTests.Authenticate(supervisor, api, "supervisor");
+            await FnolApiTests.Authenticate(manager, api, "manager");
             using var created = await handler.PostAsJsonAsync(ClaimsPath,
                 FnolApiTests.ValidRequest() with { PolicyId = SeededPolicy }, JsonOptions);
             var claim = await Read<CreatedClaim>(created);
@@ -93,7 +96,7 @@ public sealed class ReserveDecisionApiTests(ClaimsApiFactory factory) : IClassFi
             await AssertError(denied, "RequiredAuthority");
             using var approved = await Decide(manager, reserves, initial, "approve", "approve-initial");
             var approval = await Read<ReserveTransaction>(approved);
-            Assert.Equal(api.Account(UserRoles.Manager).UserId, approval.ApprovedByUserId);
+            Assert.Equal(api.Account("manager").UserId, approval.ApprovedByUserId);
             using var replay = await Decide(manager, reserves, initial, "approve", "approve-initial");
             Assert.Equal(approval, await Read<ReserveTransaction>(replay));
 
@@ -138,9 +141,9 @@ public sealed class ReserveDecisionApiTests(ClaimsApiFactory factory) : IClassFi
             Assert.Equal(ReserveApprovalStatus.PendingApproval, indemnity.ApprovalStatus);
             Assert.True(indemnity.HasApprovedTransaction);
             var approvedEntries = ledger.Components.SelectMany(component => component.History)
-                .Where(entry => entry.ApprovedByUserId == api.Account(UserRoles.Manager).UserId).ToArray();
+                .Where(entry => entry.ApprovedByUserId == api.Account("manager").UserId).ToArray();
             Assert.NotEmpty(approvedEntries);
-            Assert.All(approvedEntries, entry => Assert.Equal(UserRoles.Manager, entry.ApprovedByDisplayName));
+            Assert.All(approvedEntries, entry => Assert.Equal("manager", entry.ApprovedByDisplayName));
             var audit = await handler.GetFromJsonAsync<ClaimAuditPage>(path + "/audit?pageSize=100", JsonOptions);
             Assert.NotNull(audit);
             Assert.Equal(3, audit.Items.Count(item => item.EventType == "RESERVE_APPROVED"));

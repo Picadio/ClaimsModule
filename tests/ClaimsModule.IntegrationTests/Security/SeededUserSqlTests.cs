@@ -1,8 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using ClaimsModule.API.Security;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Security.Commands.RegisterDemoUser;
+using ClaimsModule.Application.Security.Contracts;
+using ClaimsModule.Application.Security.Ports;
 using ClaimsModule.IntegrationTests.Claims;
 using ClaimsModule.Persistence.Claims;
 using Microsoft.Data.SqlClient;
@@ -49,7 +50,7 @@ public sealed class SeededUserSqlTests
             using var retired = await client.PostAsJsonAsync("/api/auth/demo-token", new { username = "manager", password = "1" });
             Assert.Equal(HttpStatusCode.Unauthorized, retired.StatusCode);
 
-            var registration = new RegisterDemoUserRequest("Manager", "Example-password", UserRoles.Manager);
+            var registration = new RegisterDemoUserRequest("Manager", "Example-password", "manager");
             var key = Guid.NewGuid().ToString();
             var responses = await Task.WhenAll(AuthenticationTests.Register(client, registration, key),
                 AuthenticationTests.Register(client, registration, key));

@@ -1,5 +1,16 @@
 using ClaimsModule.API.Correlation;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Commands.AddClaimParty;
+using ClaimsModule.Application.Claims.Commands.ChangeClaimStatus;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Commands.LinkClaimPolicy;
+using ClaimsModule.Application.Claims.Commands.RemoveClaimParty;
+using ClaimsModule.Application.Claims.Commands.UpdateClaimNotes;
+using ClaimsModule.Application.Claims.Contracts;
+using ClaimsModule.Application.Claims.Queries.GetClaim;
+using ClaimsModule.Application.Claims.Queries.GetClaimClosureCheck;
+using ClaimsModule.Application.Claims.Queries.ListClaimAudit;
+using ClaimsModule.Application.Claims.Queries.ListClaims;
+using ClaimsModule.Application.Claims.Queries.ValidateFnol;
 using ClaimsModule.Domain.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;

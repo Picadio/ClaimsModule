@@ -1,7 +1,7 @@
 using System.Net;
 using Azure.Core.Pipeline;
 using Azure.Storage.Blobs;
-using ClaimsModule.Application.Claims.Documents;
+using ClaimsModule.Application.Documents.Validation;
 using ClaimsModule.Application.Exceptions;
 using ClaimsModule.Infrastructure.Storage;
 using Microsoft.Extensions.Logging.Abstractions;

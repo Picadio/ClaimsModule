@@ -1,11 +1,11 @@
-using System.Net;
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
-using ClaimsModule.Application.Claims.Documents;
+using ClaimsModule.Application.Documents.Ports;
+using ClaimsModule.Application.Documents.Validation;
 using ClaimsModule.Domain.Exceptions;
-using ClaimsModule.Domain.Claims;
 using ClaimsModule.Infrastructure.Storage;
 using ClaimsModule.IntegrationTests.Security;
 using Xunit;
@@ -59,6 +59,17 @@ public sealed class ClaimDocumentTests(ClaimsApiFactory factory) : IClassFixture
     }
 
     [Fact]
+    public void LocalDocumentLinkUsesTheDownloadEndpoint()
+    {
+        using var client = factory.CreateApiClient();
+        var links = factory.Services.GetRequiredService<ILocalDocumentLinks>();
+        var claimId = Guid.NewGuid();
+        var documentId = Guid.NewGuid();
+
+        Assert.Equal($"/api/claims/{claimId:D}/documents/{documentId:D}/download", links.Create(claimId, documentId));
+    }
+
+    [Fact]
     public void AzureReadLinkIsScopedToOneBlobWithReadOnlyHttpsPermissions()
     {
         var services = new ServiceCollection();
@@ -67,6 +78,7 @@ public sealed class ClaimDocumentTests(ClaimsApiFactory factory) : IClassFixture
         services.AddClaimDocumentStorage(DocumentStorageProvider.AzureBlob, connection, Path.GetTempPath());
         using var provider = services.BuildServiceProvider();
         var storage = provider.GetRequiredService<IStorageService>();
+        Assert.Equal("AzureBlob", storage.ProviderKey);
         var key = $"{Guid.NewGuid():D}/{Guid.NewGuid():D}/report.pdf";
         var expires = new DateTimeOffset(2026, 6, 1, 10, 0, 0, TimeSpan.Zero);
         var link = storage.CreateReadLink(key, expires);
@@ -89,6 +101,7 @@ public sealed class ClaimDocumentTests(ClaimsApiFactory factory) : IClassFixture
         using var stream = new MemoryStream(bytes);
         var file = await DocumentFileRules.ValidateAsync(@"C:\fakepath\Loss report.PDF", "application/pdf", stream, default);
         var storage = new LocalFileSystemStorageService(root);
+        Assert.Equal("LocalFileSystem", storage.ProviderKey);
         var key = $"{organization}/{claim}/{file.FileName}";
         try
         {

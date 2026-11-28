@@ -1,5 +1,6 @@
 using System.Security.Claims;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Security.Contracts;
+using ClaimsModule.Domain.Security;
 using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace ClaimsModule.API.Security;
@@ -24,8 +25,8 @@ internal static class UserClaims
             return null;
         }
 
-        var role = SingleValue(principal, Role);
-        return role is UserRoles.Handler or UserRoles.Supervisor or UserRoles.Manager
+        var role = UserRoleNames.FromName(SingleValue(principal, Role));
+        return role != UserRole.Unknown
             ? new UserIdentity(userId, organizationId, role)
             : null;
     }

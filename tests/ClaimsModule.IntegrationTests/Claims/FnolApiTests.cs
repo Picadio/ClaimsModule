@@ -1,16 +1,25 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AutoMapper;
 using ClaimsModule.API.Security;
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.Reference;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Contracts;
+using ClaimsModule.Application.Claims.Queries.GetClaim;
+using ClaimsModule.Application.Claims.Queries.ListClaims;
+using ClaimsModule.Application.Claims.Queries.ValidateFnol;
+using ClaimsModule.Application.Reference.Queries.GetPolicyCoverage;
+using ClaimsModule.Application.Reference.Queries.ListCauseOfLossCodes;
+using ClaimsModule.Application.Reference.Queries.SearchPolicies;
+using ClaimsModule.Application.Security.Contracts;
+using ClaimsModule.Application.Security.Ports;
 using ClaimsModule.Domain.Claims;
+using ClaimsModule.Domain.Security;
 using ClaimsModule.IntegrationTests.Security;
 using ClaimsModule.Persistence.Claims;
+using FluentValidation;
+using MediatR;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -142,13 +151,25 @@ public sealed class FnolApiTests(ClaimsApiFactory factory) : IClassFixture<Claim
     }
 
     [Fact]
+    public void RegistersIntakeHandlersAndValidators()
+    {
+        using var scope = factory.Services.CreateScope();
+        var services = scope.ServiceProvider;
+
+        Assert.Single(services.GetServices<IRequestHandler<CreateClaimCommand, CreatedClaim>>());
+        Assert.Single(services.GetServices<IRequestHandler<ValidateFnolQuery, FnolValidationResult>>());
+        Assert.Single(services.GetServices<IValidator<CreateClaimCommand>>());
+        Assert.Single(services.GetServices<IValidator<ValidateFnolQuery>>());
+    }
+
+    [Fact]
     public void MapsTheClaimAndItsDetailsUsingTheRegisteredProfiles()
     {
         var mapper = factory.Services.GetRequiredService<IMapper>();
         mapper.ConfigurationProvider.AssertConfigurationIsValid();
         var request = ValidRequest();
         var reportedAt = DateTimeOffset.UtcNow;
-        var claim = Claim.Report(factory.OrganizationId, factory.Account(UserRoles.Handler).UserId, reportedAt, 1,
+        var claim = Claim.Report(factory.OrganizationId, factory.Account("handler").UserId, reportedAt, 1,
             new FnolDetails(request.ClaimType, request.LossEvent, request.Parties, []), policy: null,
             causeOfLossIsActive: true);
 
@@ -165,7 +186,7 @@ public sealed class FnolApiTests(ClaimsApiFactory factory) : IClassFixture<Claim
     [Fact]
     public void SqlServerModelTracksTheClaimGraphAndScopesReadsToTheOrganization()
     {
-        var user = new UserIdentity(factory.Account(UserRoles.Handler).UserId, factory.OrganizationId, UserRoles.Handler);
+        var user = new UserIdentity(factory.Account("handler").UserId, factory.OrganizationId, UserRole.Handler);
         var options = new DbContextOptionsBuilder<ClaimsDbContext>().UseSqlServer().Options;
         using var context = new ClaimsDbContext(options, new TestCurrentUser(user));
         var request = ValidRequest();
@@ -247,7 +268,7 @@ public sealed class FnolApiTests(ClaimsApiFactory factory) : IClassFixture<Claim
             Assert.Equal("ClaimParty", partyAudit.RelatedEntityType);
             Assert.Equal(request.LossEvent.LossDescription, read.LossEvent.LossDescription);
 
-            var handlerId = sqlApi.Account(UserRoles.Handler).UserId;
+            var handlerId = sqlApi.Account("handler").UserId;
             await context.Database.ExecuteSqlInterpolatedAsync($"""
                 UPDATE dbo.Claims SET AssignedHandlerId = {handlerId}
                 WHERE OrganizationEntityId = {SeededOrganization} AND Id = {second.Id}
@@ -348,7 +369,7 @@ public sealed class FnolApiTests(ClaimsApiFactory factory) : IClassFixture<Claim
         Assert.Empty(intersection.Items);
     }
 
-    internal static async Task Authenticate(HttpClient client, ClaimsApiFactory host, string role = UserRoles.Handler)
+    internal static async Task Authenticate(HttpClient client, ClaimsApiFactory host, string role = "handler")
     {
         using var login = await client.PostAsJsonAsync("/api/auth/demo-token",
             new { username = role, password = host.Account(role).Password });

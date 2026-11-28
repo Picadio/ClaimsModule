@@ -1,9 +1,16 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using ClaimsModule.Application.Claims;
-using ClaimsModule.Application.Claims.Documents;
-using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Claims.Commands.CreateClaim;
+using ClaimsModule.Application.Claims.Commands.DetectClaimSlaBreach;
+using ClaimsModule.Application.Claims.Commands.LinkClaimPolicy;
+using ClaimsModule.Application.Claims.Commands.UpdateClaimNotes;
+using ClaimsModule.Application.Claims.Contracts;
+using ClaimsModule.Application.Claims.Queries.GetClaim;
+using ClaimsModule.Application.Claims.Queries.ListClaimAudit;
+using ClaimsModule.Application.Claims.Queries.ListClaims;
+using ClaimsModule.Application.Claims.Queries.ValidateFnol;
+using ClaimsModule.Application.Documents.Contracts;
+using ClaimsModule.Application.Documents.Ports;
 using ClaimsModule.Application.Security;
 using ClaimsModule.Domain.Claims;
 using ClaimsModule.Domain.Reserves;
@@ -14,8 +21,8 @@ using MediatR;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
 using static ClaimsModule.IntegrationTests.Claims.ReserveApiTests;
+using Xunit;
 
 namespace ClaimsModule.IntegrationTests.Claims;
 

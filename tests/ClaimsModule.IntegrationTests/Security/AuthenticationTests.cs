@@ -1,10 +1,11 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
+using ClaimsModule.API.Controllers;
 using ClaimsModule.API.Security;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Security.Commands.RegisterDemoUser;
+using ClaimsModule.Application.Security.Contracts;
 using ClaimsModule.IntegrationTests.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -20,9 +21,9 @@ public sealed class AuthenticationTests(ClaimsApiFactory factory) : IClassFixtur
     private const string ManagerPath = "/test/authorization/manager";
 
     [Theory]
-    [InlineData(UserRoles.Handler)]
-    [InlineData(UserRoles.Supervisor)]
-    [InlineData(UserRoles.Manager)]
+    [InlineData("handler")]
+    [InlineData("supervisor")]
+    [InlineData("manager")]
     public async Task DemoTokenAuthenticatesTheConfiguredAccount(string role)
     {
         using var client = factory.CreateApiClient();
@@ -39,15 +40,15 @@ public sealed class AuthenticationTests(ClaimsApiFactory factory) : IClassFixtur
 
         using var response = await Get(client, MePath, token.AccessToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var identity = await response.Content.ReadFromJsonAsync<UserIdentity>();
-        Assert.Equal(new UserIdentity(account.UserId, factory.OrganizationId, role), identity);
+        var identity = await response.Content.ReadFromJsonAsync<CurrentUserResponse>();
+        Assert.Equal(new CurrentUserResponse(account.UserId, factory.OrganizationId, role), identity);
     }
 
     [Fact]
     public async Task UserDirectoryListsOnlyPublicFieldsForTheCurrentTenant()
     {
         using var client = factory.CreateApiClient();
-        await FnolApiTests.Authenticate(client, factory, UserRoles.Manager);
+        await FnolApiTests.Authenticate(client, factory, "manager");
         using var response = await client.GetAsync("/api/reference/users");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoStore);
@@ -64,7 +65,7 @@ public sealed class AuthenticationTests(ClaimsApiFactory factory) : IClassFixtur
     }
 
     [Theory]
-    [InlineData(UserRoles.Handler)]
+    [InlineData("handler")]
     [InlineData("unknown")]
     public async Task DemoTokenRejectsInvalidCredentials(string username)
     {
@@ -79,9 +80,9 @@ public sealed class AuthenticationTests(ClaimsApiFactory factory) : IClassFixtur
     {
         await using var disabledFactory = new ClaimsApiFactory(demoEnabled: false);
         using var client = disabledFactory.CreateApiClient();
-        var account = disabledFactory.Account(UserRoles.Handler);
+        var account = disabledFactory.Account("handler");
 
-        using var response = await Login(client, UserRoles.Handler, account.Password);
+        using var response = await Login(client, "handler", account.Password);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -94,14 +95,16 @@ public sealed class AuthenticationTests(ClaimsApiFactory factory) : IClassFixtur
         await using var api = new ClaimsApiFactory(demoEnabled, allowRegistration: allowRegistration);
         using var client = api.CreateApiClient();
         using var response = await client.PostAsJsonAsync("/api/auth/register",
-            new RegisterDemoUserRequest("Maya", "Example-password", UserRoles.Manager));
+            new RegisterDemoUserRequest("Maya", "Example-password", "manager"));
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Theory]
     [InlineData("ValidName", "Example-password", "admin")]
-    [InlineData("ValidName", "short", UserRoles.Handler)]
-    [InlineData("Invalid:Name", "Example-password", UserRoles.Supervisor)]
+    [InlineData("ValidName", "Example-password", "Manager")]
+    [InlineData("ValidName", "Example-password", "3")]
+    [InlineData("ValidName", "short", "handler")]
+    [InlineData("Invalid:Name", "Example-password", "supervisor")]
     public async Task DemoRegistrationValidatesRolesAndCredentials(string username, string password, string role)
     {
         await using var api = new ClaimsApiFactory(demoEnabled: true, allowRegistration: true);
@@ -115,17 +118,17 @@ public sealed class AuthenticationTests(ClaimsApiFactory factory) : IClassFixtur
     {
         await using var api = new ClaimsApiFactory(demoEnabled: true, allowRegistration: true);
         using var client = api.CreateApiClient();
-        var account = new RegisterDemoUserRequest("Maya", "Example-password", UserRoles.Manager);
+        var account = new RegisterDemoUserRequest("Maya", "Example-password", "manager");
         var registrationKey = Guid.NewGuid().ToString();
         using var first = await Register(client, account, registrationKey);
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         var user = await first.Content.ReadFromJsonAsync<UserReference>();
         Assert.Equal("Maya", user!.DisplayName);
-        Assert.Equal(UserRoles.Manager, user.Role);
+        Assert.Equal("manager", user.Role);
         using var replay = await Register(client, account, registrationKey);
         Assert.Equal(HttpStatusCode.Created, replay.StatusCode);
         Assert.Equal(user, await replay.Content.ReadFromJsonAsync<UserReference>());
-        using var changed = await Register(client, account with { Role = UserRoles.Handler }, registrationKey);
+        using var changed = await Register(client, account with { Role = "handler" }, registrationKey);
         Assert.Equal(HttpStatusCode.Conflict, changed.StatusCode);
         using var duplicate = await Register(client, account with { Username = "MAYA" }, Guid.NewGuid().ToString());
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
@@ -185,7 +188,7 @@ public sealed class AuthenticationTests(ClaimsApiFactory factory) : IClassFixtur
     public async Task CurrentUserRejectsInvalidJwt(TokenProblem problem)
     {
         using var client = factory.CreateApiClient();
-        var token = CreateToken(UserRoles.Handler, problem);
+        var token = CreateToken("handler", problem);
 
         using var response = await Get(client, MePath, token);
 
@@ -193,12 +196,12 @@ public sealed class AuthenticationTests(ClaimsApiFactory factory) : IClassFixtur
     }
 
     [Theory]
-    [InlineData(UserRoles.Handler, SupervisorPath, HttpStatusCode.Forbidden)]
-    [InlineData(UserRoles.Supervisor, SupervisorPath, HttpStatusCode.NoContent)]
-    [InlineData(UserRoles.Manager, SupervisorPath, HttpStatusCode.NoContent)]
-    [InlineData(UserRoles.Handler, ManagerPath, HttpStatusCode.Forbidden)]
-    [InlineData(UserRoles.Supervisor, ManagerPath, HttpStatusCode.Forbidden)]
-    [InlineData(UserRoles.Manager, ManagerPath, HttpStatusCode.NoContent)]
+    [InlineData("handler", SupervisorPath, HttpStatusCode.Forbidden)]
+    [InlineData("supervisor", SupervisorPath, HttpStatusCode.NoContent)]
+    [InlineData("manager", SupervisorPath, HttpStatusCode.NoContent)]
+    [InlineData("handler", ManagerPath, HttpStatusCode.Forbidden)]
+    [InlineData("supervisor", ManagerPath, HttpStatusCode.Forbidden)]
+    [InlineData("manager", ManagerPath, HttpStatusCode.NoContent)]
     public async Task AuthorizationPolicyEnforcesTheRole(string role, string path, HttpStatusCode expected)
     {
         using var client = factory.CreateApiClient();
@@ -265,7 +268,7 @@ public sealed class AuthenticationTests(ClaimsApiFactory factory) : IClassFixtur
                 claims["role"] = "unknown";
                 break;
             case TokenProblem.MultipleRoles:
-                claims["role"] = new[] { UserRoles.Handler, UserRoles.Manager };
+                claims["role"] = new[] { "handler", "manager" };
                 break;
         }
 

@@ -1,4 +1,4 @@
-using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Reserves.Services;
 using ClaimsModule.Domain.Exceptions;
 using ClaimsModule.Domain.Reserves;
 using Xunit;

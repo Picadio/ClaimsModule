@@ -1,5 +1,6 @@
 using ClaimsModule.Application.Claims;
 using ClaimsModule.Domain.Claims;
+using ClaimsModule.Domain.Idempotency;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

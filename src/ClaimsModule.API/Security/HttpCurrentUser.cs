@@ -1,4 +1,5 @@
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Security.Contracts;
+using ClaimsModule.Application.Security.Ports;
 
 namespace ClaimsModule.API.Security;
 

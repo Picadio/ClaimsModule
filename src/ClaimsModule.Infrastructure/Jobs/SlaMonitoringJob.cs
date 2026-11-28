@@ -1,4 +1,5 @@
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Commands.DetectClaimSlaBreach;
+using ClaimsModule.Application.Claims.Queries.ListSlaCandidates;
 using Hangfire;
 using Hangfire.Common;
 using Microsoft.Extensions.Hosting;

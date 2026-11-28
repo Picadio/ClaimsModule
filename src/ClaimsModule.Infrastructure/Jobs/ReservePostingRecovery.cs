@@ -1,4 +1,8 @@
-using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Reserves.Commands.DispatchReservePosting;
+using ClaimsModule.Application.Reserves.Commands.FinishReservePosting;
+using ClaimsModule.Application.Reserves.Contracts;
+using ClaimsModule.Application.Reserves.Queries.FindPostingRecoveryWatermark;
+using ClaimsModule.Application.Reserves.Queries.ListPendingReservePostings;
 using Hangfire;
 using Hangfire.States;
 using Microsoft.Extensions.Hosting;

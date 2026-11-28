@@ -1,5 +1,7 @@
-using ClaimsModule.Application.Reference;
-using ClaimsModule.Application.Security;
+using ClaimsModule.Application.Reference.Queries.ListCauseOfLossCodes;
+using ClaimsModule.Application.Reference.Queries.ListClaimStatuses;
+using ClaimsModule.Application.Reference.Queries.ListUsers;
+using ClaimsModule.Application.Security.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

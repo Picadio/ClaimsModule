@@ -1,6 +1,8 @@
 using System.Data;
 using System.Text.Json;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Contracts;
+using ClaimsModule.Application.Claims.Ports;
+using ClaimsModule.Application.Claims.Queries.ListClaimAudit;
 using ClaimsModule.Domain.Claims;
 using Microsoft.EntityFrameworkCore;
 

@@ -2,12 +2,13 @@ using System.Text.Json.Serialization;
 using ClaimsModule.API.Correlation;
 using ClaimsModule.API.Errors;
 using ClaimsModule.API.OpenApi;
+using ClaimsModule.API.Routing;
 using ClaimsModule.API.Security;
 using ClaimsModule.Application;
-using ClaimsModule.Application.Claims;
+using ClaimsModule.Application.Claims.Contracts;
+using ClaimsModule.Application.Documents.Ports;
 using ClaimsModule.Infrastructure.Jobs;
 using ClaimsModule.Infrastructure.Storage;
-using ClaimsModule.Domain.Claims;
 using ClaimsModule.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,7 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
     ApiProblems.AddCorrelation(context.HttpContext, context.ProblemDetails));
 builder.Services.AddExceptionHandler<ClaimExceptionHandler>();
 builder.Services.AddClaimsApplication();
+builder.Services.AddSingleton<ILocalDocumentLinks, LocalDocumentLinks>();
 var blobConnection = builder.Configuration.GetConnectionString("Blob");
 var storageProvider = builder.Configuration.GetValue("StorageProvider",
     !string.IsNullOrWhiteSpace(blobConnection) ? DocumentStorageProvider.AzureBlob

@@ -1,6 +1,11 @@
 using ClaimsModule.API.Correlation;
 using ClaimsModule.API.Security;
-using ClaimsModule.Application.Reserves;
+using ClaimsModule.Application.Reserves.Commands.EnableReserveOverride;
+using ClaimsModule.Application.Reserves.Commands.ResolveReserve;
+using ClaimsModule.Application.Reserves.Commands.RetryReservePosting;
+using ClaimsModule.Application.Reserves.Commands.SubmitReserve;
+using ClaimsModule.Application.Reserves.Contracts;
+using ClaimsModule.Application.Reserves.Queries.GetClaimReserves;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
