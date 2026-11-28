@@ -229,3 +229,54 @@ The candidate also reported a failed migration stage. Codex traced the failure t
 > **Регресія.** В Azure пройшли **142 із 142 перевірок API**. Наскрізний браузерний сценарій FNOL → відкриття → схвалення резерву → GL → Blob → аудит пройшов на ширині 1280 px. У CI окремо пройшли **142 тести бекенду з SQL Server** і **15 тестів Angular**.
 
 [Backend CI](https://github.com/Picadio/ClaimsModule/actions/runs/45168641489) · [Frontend CI and deployment](https://github.com/Picadio/ClaimsModule-frontend/actions/runs/45168684301) · [Original migration-stage failure](https://github.com/Picadio/ClaimsModule/actions/runs/45168641517)
+
+## Backend refactoring and architecture review
+
+In the backend refactoring chat, the candidate asked to separate store implementations, EF configurations and entities. The initial split kept seven EF-mapped types in a Persistence records folder. The candidate clarified the intended boundary.
+
+**Candidate**
+
+> по рекордам, дивись ДТО можна залишити в персістансі, але всі ентіті повині бути в домейні
+
+**Codex**
+
+> Переніс усі сім сутностей EF Core з `Persistence/Claims/Records` у `Domain`. Конфігурації EF Core залишилися в `Persistence`, а перетворення DTO `StoredClaimMutation` на сутність виконує стор.
+
+The candidate approved a scenario-based layout for Application. After the initial split into individual files, the candidate asked to consolidate each scenario's request and response types and later its handler.
+
+**Candidate**
+
+> окей тепер забагато малих файлів, давай об'єднаємо реквест + його поля, і респонс в один файл
+
+**Candidate**
+
+> об'єднай комманд/квері з хендлером
+>
+> в файлі:
+> команда/квері
+> хендлер
+
+**Codex**
+
+> Об’єднав усі 31 пару в `Application`. У кожному файлі спочатку йде команда або запит із відповідними DTO, потім — хендлер. Валідатори й обробники сповіщень залишив в окремих файлах.
+
+In a follow-up, Codex also co-located the five notification and handler pairs within Application. The GL notification handler in Infrastructure kept its existing dependency on the background command runner and its Hangfire registration.
+
+**Candidate**
+
+> зроби глобальне ревью
+> перевір всі зміни га будь-які регресії в роботі
+> також перевір всю структуру і її логічне розташування файлів, що кожен файл там де повинен бути
+> Перевір повне дотримання принципам Clean Architecture
+
+The read-only review found that Application constructed a local document download route, technical replay entities sat among business aggregates, and the transition policy and Hangfire classes could be easier to locate.
+
+**Candidate**
+
+> виправ архітектурні зауваження
+
+Codex moved download URL generation to a named route in the API and kept the existing URL and SQL provider values. The replay entities moved to `Domain/Idempotency`, the transition rule moved to `Application/Claims/Policies`, and the Hangfire queue, job and notification handler moved into individual files with their existing signatures. The Mentor reviewed the plan and the Reviewer found no defects in the implementation.
+
+**Codex**
+
+> **149 тестів пройшли, 10 пропущено** через відсутність підключення до SQL Server. EF Core згенерував ідемпотентний SQL, модель збігається зі знімком, нова міграція не потрібна. Рев’ю без зауважень.
